@@ -5,11 +5,11 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 defaults:
   run:
@@ -23,24 +23,13 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Login to GitHub Container Registry
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          "$env:GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-
       - name: Build Docker image
         run: |
-          docker build -t ghcr.io/vmparimal/practical-10-docker-cd:latest .
+          docker build -t practical-10-api:latest .
 
-      - name: Push Docker image
-        run: |
-          docker push ghcr.io/vmparimal/practical-10-docker-cd:latest
-
-      - name: Pull and deploy updated API
+      - name: Deploy application
         working-directory: D:\ITNU\DSSD\practicals\Practical-8
         run: |
-          docker compose pull api
           docker compose up -d --no-build --force-recreate api
 
       - name: Verify deployment
