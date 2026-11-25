@@ -11,6 +11,10 @@ permissions:
   contents: read
   packages: write
 
+defaults:
+  run:
+    shell: powershell -ExecutionPolicy Bypass -File {0}
+
 jobs:
   build-and-deploy:
     runs-on: self-hosted
