@@ -1,6 +1,7 @@
+
 services:
   api:
-    build: .
+    image: ghcr.io/vmparimal/practical-10-docker-cd:latest
     ports:
       - "5000:5000"
     depends_on:

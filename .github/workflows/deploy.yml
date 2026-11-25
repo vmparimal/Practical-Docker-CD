@@ -1,0 +1,45 @@
+
+name: Docker Build and Continuous Deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          "$env:GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build -t ghcr.io/vmparimal/practical-10-docker-cd:latest .
+
+      - name: Push Docker image
+        run: |
+          docker push ghcr.io/vmparimal/practical-10-docker-cd:latest
+
+      - name: Pull and deploy updated API
+        working-directory: D:\ITNU\DSSD\practicals\Practical-8
+        run: |
+          docker compose pull api
+          docker compose up -d --no-build --force-recreate api
+
+      - name: Verify deployment
+        working-directory: D:\ITNU\DSSD\practicals\Practical-8
+        run: |
+          docker compose ps
